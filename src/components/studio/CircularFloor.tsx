@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { LifeProp } from '../../data/lifeProps';
+import { PALETTE } from '../../theme/palette';
 import { FLOOR_RADIUS, PANEL_ANGLES, VENT_ANGLES } from './constants';
 import { PulseCracks } from './PulseCracks';
 
@@ -59,50 +60,50 @@ export function CircularFloor({ activeProp, musicEnabled, audioEnergyRef, reduce
     <group>
       <mesh position={[0, -0.018, 0]}>
         <cylinderGeometry args={[FLOOR_RADIUS, FLOOR_RADIUS, 0.075, 64]} />
-        <meshStandardMaterial color="#160e08" roughness={0.46} metalness={0.86} />
+        <meshStandardMaterial color={PALETTE.maskDeep} roughness={0.5} metalness={0.4} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
         <circleGeometry args={[FLOOR_RADIUS, 64]} />
-        <meshStandardMaterial color="#241a10" roughness={0.4} metalness={0.8} />
+        <meshStandardMaterial color={PALETTE.mask} roughness={0.55} metalness={0.2} />
       </mesh>
       <StaticInstances matrices={panelMatrices}>
         <boxGeometry args={[0.28, 0.018, 0.48]} />
-        <meshStandardMaterial color="#120b06" roughness={0.5} metalness={0.72} />
+        <meshStandardMaterial color={PALETTE.chip} roughness={0.5} metalness={0.3} />
       </StaticInstances>
       {FLOOR_RINGS.map((radius) => (
         <mesh key={radius} rotation={[Math.PI / 2, 0, 0]} position={[0, 0.052, 0]}>
           <torusGeometry args={[radius, 0.006, 8, 48]} />
-          <meshStandardMaterial color="#a07c3e" roughness={0.22} metalness={1} />
+          <meshStandardMaterial color={PALETTE.gold} roughness={0.25} metalness={1} />
         </mesh>
       ))}
       <PulseCracks color={activeProp.color} accent={activeProp.accent} musicEnabled={musicEnabled} audioEnergyRef={audioEnergyRef} reducedMotion={reducedMotion} animatedRef={animatedRef} />
       <StaticInstances matrices={ventMatrices}>
         <boxGeometry args={[0.012, 0.012, 0.12]} />
-        <meshStandardMaterial color="#6e3a1c" emissive="#c96f2a" emissiveIntensity={0.35} roughness={0.6} metalness={0.2} />
+        <meshStandardMaterial color={PALETTE.trace} emissive={PALETTE.phosphor} emissiveIntensity={0.45} roughness={0.6} metalness={0.2} />
       </StaticInstances>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.058, 0]}>
         <circleGeometry args={[0.22, 48]} />
-        <meshBasicMaterial color="#a32e22" transparent opacity={0.2} />
+        <meshBasicMaterial color={PALETTE.phosphor} transparent opacity={0.14} />
       </mesh>
       <mesh position={[0, 0.07, 0]}>
         <cylinderGeometry args={[0.28, 0.3, 0.055, 40]} />
-        <meshStandardMaterial color="#120b06" roughness={0.38} metalness={0.86} />
+        <meshStandardMaterial color={PALETTE.chip} roughness={0.4} metalness={0.3} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.105, 0]}>
         <torusGeometry args={[0.25, 0.014, 10, 40]} />
-        <meshStandardMaterial color="#8c6f3f" roughness={0.24} metalness={1} />
+        <meshStandardMaterial color={PALETTE.gold} roughness={0.25} metalness={1} />
       </mesh>
       <StaticInstances matrices={fanMatrices}>
         <boxGeometry args={[0.065, 0.012, 0.24]} />
-        <meshStandardMaterial color="#221710" roughness={0.28} metalness={0.92} />
+        <meshStandardMaterial color={PALETTE.steel} roughness={0.3} metalness={0.9} />
       </StaticInstances>
       <mesh position={[0, 0.12, 0]}>
         <cylinderGeometry args={[0.105, 0.105, 0.035, 40]} />
-        <meshStandardMaterial color="#2c1f12" roughness={0.22} metalness={0.95} />
+        <meshStandardMaterial color={PALETTE.chip} roughness={0.3} metalness={0.4} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.07, 0]}>
         <torusGeometry args={[FLOOR_RADIUS, 0.018, 8, 64]} />
-        <meshStandardMaterial color="#d8c9a6" roughness={0.18} metalness={0.82} />
+        <meshStandardMaterial color={PALETTE.gold} roughness={0.2} metalness={0.9} />
       </mesh>
     </group>
   );

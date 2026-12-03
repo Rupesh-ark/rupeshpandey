@@ -159,7 +159,7 @@ export function SpecimenPlate({ activeProp, collapsed, onToggleCollapsed, onScro
           aria-expanded={!collapsed}
           onClick={onToggleCollapsed}
         >
-          <span className="specimen-plate__tick" aria-hidden="true" />
+          <span key={activeProp.id} className="specimen-plate__led" aria-hidden="true" />
           <span>{readout.catalog}</span>
           <span className="specimen-plate__fold" aria-hidden="true" />
         </button>
@@ -167,7 +167,9 @@ export function SpecimenPlate({ activeProp, collapsed, onToggleCollapsed, onScro
         {!collapsed && (readout.portrait ? (
           <div className="specimen-plate__profile">
             <figure className="specimen-plate__portrait">
-              <img src={readout.portrait.src} alt={readout.portrait.alt} width="480" height="470" />
+              <span className="specimen-plate__portrait-window">
+                <img src={readout.portrait.src} alt={readout.portrait.alt} width="480" height="470" />
+              </span>
             </figure>
             <div className="specimen-plate__profile-copy">
               <p className="specimen-plate__role">{readout.role}</p>

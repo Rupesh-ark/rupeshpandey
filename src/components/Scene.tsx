@@ -5,7 +5,8 @@ import { ArchiveConsole3D } from './scene/ArchiveConsole3D';
 import { CameraManager } from './scene/CameraManager';
 import { InspectionSurface } from './scene/InspectionSurface';
 import { RotatableCapsule } from './scene/RotatableCapsule';
-import type { LifePropId } from '../data/lifeProps';
+import { getLifeProp, type LifePropId } from '../data/lifeProps';
+import { PALETTE } from '../theme/palette';
 
 const LazyStudio = lazy(() => import('./Studio').then((module) => ({ default: module.Studio })));
 
@@ -63,19 +64,21 @@ function StudioLoader({
 function SceneContents({ opened, charging, prepareStudio, activePropId, spinRequest, musicEnabled, audioEnergyRef, performancePausedRef, showConsole, onCenterClick, onSpinArchive, onToggleMusic, onDownloadCv, onSelectProp, onStudioReady }: SceneProps) {
   return (
     <>
-      <color attach="background" args={[opened ? '#120b06' : '#150d08']} />
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[4, 6, 5]} intensity={1.15} color="#fff2df" />
-      <spotLight position={[0.2, 4.2, 2.4]} angle={0.4} penumbra={0.8} intensity={opened ? 1.45 : 1.0} color="#ffe3bd" />
-      <pointLight position={[-1.6, 1.2, 0.6]} intensity={opened ? 0.95 : 0.4} color="#ffd7a3" />
-      <pointLight position={[2.4, 1.4, -1.4]} intensity={opened ? 1.1 : 0.42} color="#d9a441" />
-      <pointLight position={[0, -0.9, 0]} intensity={opened ? 0.62 : 0.22} color="#a32e22" distance={3.2} />
+      {/* Bench lighting: neutral-cool key, a phosphor fill from the board
+          itself, and a gold rim off the plating. */}
+      <color attach="background" args={[PALETTE.void]} />
+      <ambientLight intensity={0.5} color="#e8f2ec" />
+      <directionalLight position={[4, 6, 5]} intensity={1.2} color="#f4fbf6" />
+      <spotLight position={[0.2, 4.2, 2.4]} angle={0.4} penumbra={0.8} intensity={opened ? 1.45 : 1.05} color="#eef8f1" />
+      <pointLight position={[-1.6, 1.2, 0.6]} intensity={opened ? 0.8 : 0.35} color={PALETTE.phosphor} />
+      <pointLight position={[2.4, 1.4, -1.4]} intensity={opened ? 1.0 : 0.4} color={PALETTE.gold} />
+      <pointLight position={[0, -0.9, 0]} intensity={opened ? 0.6 : 0.22} color={PALETTE.phosphor} distance={3.2} />
 
       <CameraManager opened={opened} />
       <InspectionSurface />
       {opened && showConsole && <ArchiveConsole3D activePropId={activePropId} musicEnabled={musicEnabled} onClose={onCenterClick} onToggleMusic={onToggleMusic} onDownloadCv={onDownloadCv} onSpin={onSpinArchive} />}
       <RotatableCapsule opened={opened} spinRequest={spinRequest}>
-        <ArchiveVessel opened={opened} charging={charging} audioEnergyRef={audioEnergyRef} onCenterClick={onCenterClick} />
+        <ArchiveVessel opened={opened} charging={charging} ledColor={opened ? getLifeProp(activePropId).color : PALETTE.phosphor} audioEnergyRef={audioEnergyRef} onCenterClick={onCenterClick} />
         {prepareStudio && (
           <Suspense fallback={null}>
             <StudioLoader visible={opened} activePropId={activePropId} musicEnabled={musicEnabled} audioEnergyRef={audioEnergyRef} performancePausedRef={performancePausedRef} onSelectProp={onSelectProp} onStudioReady={onStudioReady} />

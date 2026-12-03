@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSPrope
 import { sfxCharge, sfxClick, sfxClose, sfxOpen, sfxSelect, sfxSpin } from './audio/sfx';
 import { SpecimenPlate } from './components/SpecimenPlate';
 import { ThemeNav } from './components/ThemeNav';
+import { TracePulse } from './components/TracePulse';
 import { LIFE_PROPS, getLifeProp, type LifePropId } from './data/lifeProps';
 import { useArchiveAudio } from './hooks/useArchiveAudio';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -249,7 +250,7 @@ export default function App() {
               href={CV_DOWNLOAD_URL}
               download={CV_DOWNLOAD_NAME}
               aria-label="Download detailed CV"
-              style={{ color: '#eadfc4' }}
+              style={{ color: 'var(--silk)' }}
               onClick={() => sfxClick()}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -261,7 +262,7 @@ export default function App() {
               className="archive-console-bar__btn"
               aria-pressed={musicEnabled}
               aria-label={musicEnabled ? 'Disable music' : 'Enable music'}
-              style={{ color: musicEnabled ? activeProp.accent : '#8a7f6a' }}
+              style={{ color: musicEnabled ? 'var(--phosphor)' : 'var(--silk-dim)' }}
               onClick={handleToggleMusicWithClick}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -286,7 +287,7 @@ export default function App() {
               type="button"
               className="archive-console-bar__btn"
               aria-label="Close archive"
-              style={{ color: '#eadfc4' }}
+              style={{ color: 'var(--silk)' }}
               onClick={handleCenterClick}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -305,6 +306,7 @@ export default function App() {
           onScrollActivity={handleSpecimenScrollActivity}
         />
       )}
+      {opened && !isMobileLayout && <TracePulse activePropId={activePropId} collapsed={plateCollapsed} />}
     </>
   );
 }

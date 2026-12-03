@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { LifeProp } from '../../data/lifeProps';
+import { PALETTE } from '../../theme/palette';
 import { setBodyCursor } from '../../utils/bodyCursor';
 import { useLogoTexture } from './logoTexture';
 
@@ -80,7 +81,7 @@ export function LogoBillboard({
       </mesh>
       <mesh position={[0, 0, -0.006]}>
         <ringGeometry args={[size * 1.08, size * 1.2, 48]} />
-        <meshBasicMaterial color={active ? '#c9a05a' : '#5a4d3c'} transparent opacity={active ? 0.82 : 0.34} side={THREE.DoubleSide} forceSinglePass depthWrite={false} />
+        <meshBasicMaterial color={active ? PALETTE.gold : PALETTE.trace} transparent opacity={active ? 0.82 : 0.34} side={THREE.DoubleSide} forceSinglePass depthWrite={false} />
       </mesh>
     </group>
   );

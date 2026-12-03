@@ -1,0 +1,63 @@
+/* The wire from the capsule to the specimen board (TracePulse.tsx). The
+   copper is always there; the phosphor pulse runs once per section switch
+   and takes as long as the board LED's delay (--pulse-ms on the plate). */
+.trace-pulse {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  color: #2a6e4b;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.trace-pulse__copper {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trace-pulse__current {
+  fill: none;
+  stroke: var(--phosphor);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.14 1;
+  stroke-dashoffset: 0.14;
+  filter: drop-shadow(0 0 3px var(--phosphor)) drop-shadow(0 0 8px rgba(77, 255, 145, 0.55));
+  opacity: 0;
+  animation: trace-pulse-run 620ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+@keyframes trace-pulse-run {
+  0% {
+    stroke-dashoffset: 0.14;
+    opacity: 1;
+  }
+
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+.trace-pulse__pad {
+  fill: var(--gold);
+}
+
+@media (max-width: 720px) {
+  .trace-pulse {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-pulse__current {
+    display: none;
+  }
+}

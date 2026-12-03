@@ -2,12 +2,17 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LIFE_PROPS } from '../data/lifeProps';
+import { useFontReadyVersion } from '../hooks/useFontReadyVersion';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { PALETTE } from '../theme/palette';
+import { createBoardTextures } from './scene/boardTexture';
 import { setBodyCursor } from '../utils/bodyCursor';
 
 interface ArchiveVesselProps {
   opened: boolean;
   charging: boolean;
+  /** Colour of the switch LED: phosphor while closed, the active section's LED once open. */
+  ledColor: string;
   audioEnergyRef: { current: number };
   onCenterClick: () => void;
 }
@@ -25,7 +30,7 @@ const SEAM_R = RADIUS * Math.sin(SEAM_THETA);
 const COLLAR_RIB_ANGLES = Array.from({ length: 6 }, (_, index) => (index / 6) * Math.PI * 2);
 const COLLAR_TILT = Math.atan2(RADIUS - SEAM_R, SEAM_Y);
 const COLLAR_MID_R = (RADIUS + SEAM_R) / 2 - 0.01;
-// One gem per exhibit, wearing that exhibit token's colour.
+// One SMD indicator LED per exhibit, in that exhibit's colour.
 const GEM_ANGLES = LIFE_PROPS.map((_, index) => Math.PI / LIFE_PROPS.length + (index / LIFE_PROPS.length) * Math.PI * 2);
 const UNIT_SCALE = new THREE.Vector3(1, 1, 1);
 
@@ -56,7 +61,7 @@ function StaticInstances({ matrices, material, children }: { matrices: THREE.Mat
   );
 }
 
-export function ArchiveVessel({ opened, charging, audioEnergyRef, onCenterClick }: ArchiveVesselProps) {
+export function ArchiveVessel({ opened, charging, ledColor, audioEnergyRef, onCenterClick }: ArchiveVesselProps) {
   const reducedMotion = useReducedMotion();
   const lidPivotRef = useRef<THREE.Group>(null);
   const buttonRef = useRef<THREE.Group>(null);
@@ -67,28 +72,65 @@ export function ArchiveVessel({ opened, charging, audioEnergyRef, onCenterClick 
   const pulseAmount = useRef(0);
   const pressTimer = useRef<number | null>(null);
 
+  // Both shells are circuit boards: the map is the board unpowered, the
+  // emissive map lights only the energised traces (see boardTexture.ts).
   const materials = useMemo(
     () => ({
-      upperShell: new THREE.MeshStandardMaterial({ color: '#46311b', roughness: 0.4, metalness: 0.34, side: THREE.DoubleSide, transparent: true, forceSinglePass: true }),
-      lowerShell: new THREE.MeshStandardMaterial({ color: '#c9bb9b', roughness: 0.58, metalness: 0.12, side: THREE.DoubleSide }),
-      collar: new THREE.MeshStandardMaterial({ color: '#d6c8a6', transparent: true, opacity: 0.3, roughness: 0.18, metalness: 0.15, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false }),
-      black: new THREE.MeshStandardMaterial({ color: '#0f0a06', roughness: 0.5, metalness: 0.72 }),
-      buttonCore: new THREE.MeshStandardMaterial({ color: '#a32e22', emissive: '#571510', emissiveIntensity: 0.22, roughness: 0.16, metalness: 0.62 }),
-      trim: new THREE.MeshStandardMaterial({ color: '#8c6f3f', roughness: 0.45, metalness: 0.8 }),
-      copper: new THREE.MeshStandardMaterial({ color: '#9c5a28', roughness: 0.32, metalness: 0.72 }),
-      glow: new THREE.MeshBasicMaterial({ color: '#d9a441', transparent: true, opacity: 0 }),
-      buttonGlow: new THREE.MeshBasicMaterial({ color: '#e8a855', transparent: true, opacity: 0, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending, depthWrite: false }),
-      lidLine: new THREE.MeshBasicMaterial({ color: '#3d2e1a', transparent: true, opacity: 0.36, side: THREE.DoubleSide, forceSinglePass: true }),
+      upperShell: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.3, roughness: 0.5, metalness: 0.12, side: THREE.DoubleSide, transparent: true, forceSinglePass: true }),
+      lowerShell: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.3, roughness: 0.5, metalness: 0.12, side: THREE.DoubleSide }),
+      collar: new THREE.MeshStandardMaterial({ color: '#2f8f5f', transparent: true, opacity: 0.26, roughness: 0.12, metalness: 0.1, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false }),
+      edge: new THREE.MeshStandardMaterial({ color: PALETTE.maskDeep, roughness: 0.55, metalness: 0.2 }),
+      switchBase: new THREE.MeshStandardMaterial({ color: PALETTE.chip, roughness: 0.6, metalness: 0.1 }),
+      steel: new THREE.MeshStandardMaterial({ color: PALETTE.steel, roughness: 0.28, metalness: 0.95 }),
+      buttonCore: new THREE.MeshStandardMaterial({ color: '#16211b', emissive: PALETTE.phosphor, emissiveIntensity: 0.3, roughness: 0.3, metalness: 0.05 }),
+      trim: new THREE.MeshStandardMaterial({ color: PALETTE.gold, roughness: 0.3, metalness: 0.9 }),
+      copper: new THREE.MeshStandardMaterial({ color: PALETTE.copper, roughness: 0.32, metalness: 0.75 }),
+      glow: new THREE.MeshBasicMaterial({ color: PALETTE.phosphor, transparent: true, opacity: 0 }),
+      buttonGlow: new THREE.MeshBasicMaterial({ color: PALETTE.phosphor, transparent: true, opacity: 0, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+      lidLine: new THREE.MeshBasicMaterial({ color: PALETTE.silkscreen, transparent: true, opacity: 0.3, side: THREE.DoubleSide, forceSinglePass: true }),
     }),
     [],
   );
-  // One material per gem is deliberate (per-gem emissive colour can't ride
-  // instanceColor), but the octahedron geometry is shared across all five.
+  const fontReadyVersion = useFontReadyVersion();
+  // Rebuilt once web fonts load so the silkscreen text uses Martian Mono.
+  const boardTextures = useMemo(() => {
+    void fontReadyVersion;
+    const lower = createBoardTextures(7);
+    // The lid reuses the same canvases, rotated a third of a turn so its
+    // chips don't line up with the lower shell's.
+    const upperMap = lower.map.clone();
+    const upperEmissive = lower.emissiveMap.clone();
+    upperMap.offset.x = upperEmissive.offset.x = 0.34;
+    return { lower, upper: { map: upperMap, emissiveMap: upperEmissive } };
+  }, [fontReadyVersion]);
+
+  useEffect(() => {
+    materials.lowerShell.map = boardTextures.lower.map;
+    materials.lowerShell.emissiveMap = boardTextures.lower.emissiveMap;
+    materials.upperShell.map = boardTextures.upper.map;
+    materials.upperShell.emissiveMap = boardTextures.upper.emissiveMap;
+    materials.lowerShell.needsUpdate = true;
+    materials.upperShell.needsUpdate = true;
+
+    return () => {
+      boardTextures.lower.map.dispose();
+      boardTextures.lower.emissiveMap.dispose();
+      boardTextures.upper.map.dispose();
+      boardTextures.upper.emissiveMap.dispose();
+    };
+  }, [boardTextures, materials]);
+
+  useEffect(() => {
+    materials.buttonCore.emissive.set(ledColor);
+    materials.buttonGlow.color.set(ledColor);
+  }, [ledColor, materials]);
+  // One material per LED is deliberate (per-LED emissive colour can't ride
+  // instanceColor), but the package geometry is shared across all five.
   const gemMaterials = useMemo(
-    () => LIFE_PROPS.map((prop) => new THREE.MeshStandardMaterial({ color: prop.color, emissive: prop.color, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.35 })),
+    () => LIFE_PROPS.map((prop) => new THREE.MeshStandardMaterial({ color: prop.color, emissive: prop.color, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.05 })),
     [],
   );
-  const gemGeometry = useMemo(() => new THREE.OctahedronGeometry(0.055, 0), []);
+  const gemGeometry = useMemo(() => new THREE.BoxGeometry(0.075, 0.032, 0.045), []);
   const collarRibMatrices = useMemo(() => COLLAR_RIB_ANGLES.map(createCollarRibMatrix), []);
 
   useEffect(() => {
@@ -136,9 +178,14 @@ export function ArchiveVessel({ opened, charging, audioEnergyRef, onCenterClick 
 
     materials.upperShell.opacity = 1 - open * 0.28;
     // The glass collar clears further as the lid opens so the studio reads
-    // through it. The gems keep a faint ember shimmer, ride the live music
-    // energy, and flare while charging.
-    materials.collar.opacity = 0.3 - open * 0.16;
+    // through it. The LEDs keep a faint shimmer, ride the live music energy,
+    // and flare while charging.
+    materials.collar.opacity = 0.26 - open * 0.14;
+    // Current through the board: a low idle hum, the switch's heartbeat,
+    // the music, and a surge while charging.
+    const boardCurrent = 0.22 + idleBeat * 0.3 + pulse * 0.7 + audioEnergyRef.current * 1.3 + chargeGlow * 0.75;
+    materials.lowerShell.emissiveIntensity = boardCurrent;
+    materials.upperShell.emissiveIntensity = boardCurrent;
     const gemShimmer = (Math.sin(state.clock.elapsedTime * 1.9) + 1) * 0.5;
     const gemGlow = 0.38 + gemShimmer * 0.3 + audioEnergyRef.current * 1.5 + chargeGlow * 0.6;
     for (const material of gemMaterials) material.emissiveIntensity = gemGlow;
@@ -162,7 +209,7 @@ export function ArchiveVessel({ opened, charging, audioEnergyRef, onCenterClick 
       seamGlowRef.current.material.opacity = Math.max(0, Math.sin(open * Math.PI)) * 0.5 + chargeGlow * 0.18;
     }
 
-    materials.buttonCore.emissiveIntensity = 0.18 + idleBeat * 0.72 + press * 1.2 + pulse * 1.6 + chargeGlow;
+    materials.buttonCore.emissiveIntensity = 0.35 + idleBeat * 0.8 + press * 1.2 + pulse * 1.6 + chargeGlow;
 
     if (buttonGlowRef.current && buttonGlowRef.current.material instanceof THREE.MeshBasicMaterial) {
       buttonGlowRef.current.material.opacity = Math.min(0.9, idleBeat * 0.34 + press * 0.45 + pulse * 0.62 + chargeGlow * 0.36);
@@ -211,7 +258,7 @@ export function ArchiveVessel({ opened, charging, audioEnergyRef, onCenterClick 
       <mesh rotation={[Math.PI / 2, 0, 0]} material={materials.trim}>
         <torusGeometry args={[RADIUS + 0.008, 0.016, 8, 80]} />
       </mesh>
-      <mesh position={[0, SEAM_Y, 0]} rotation={[Math.PI / 2, 0, 0]} material={materials.black}>
+      <mesh position={[0, SEAM_Y, 0]} rotation={[Math.PI / 2, 0, 0]} material={materials.edge}>
         <torusGeometry args={[SEAM_R + 0.008, 0.03, 12, 80]} />
       </mesh>
       {GEM_ANGLES.map((angle, index) => (
@@ -253,13 +300,14 @@ export function ArchiveVessel({ opened, charging, audioEnergyRef, onCenterClick 
           setBodyCursor('auto');
         }}
       >
-        <mesh material={materials.trim}>
-          <cylinderGeometry args={[0.27, 0.28, 0.07, 6]} />
+        {/* Tactile switch: square package, steel frame, round LED cap. */}
+        <mesh rotation={[0, Math.PI / 4, 0]} material={materials.switchBase}>
+          <cylinderGeometry args={[0.27, 0.28, 0.07, 4]} />
         </mesh>
-        <mesh position={[0, 0.042, 0]} material={materials.copper}>
-          <cylinderGeometry args={[0.21, 0.22, 0.04, 6]} />
+        <mesh position={[0, 0.042, 0]} rotation={[0, Math.PI / 4, 0]} material={materials.steel}>
+          <cylinderGeometry args={[0.235, 0.245, 0.018, 4]} />
         </mesh>
-        <mesh position={[0, 0.07, 0]} material={materials.black}>
+        <mesh position={[0, 0.07, 0]} material={materials.switchBase}>
           <cylinderGeometry args={[0.155, 0.165, 0.035, 28]} />
         </mesh>
         <mesh position={[0, 0.094, 0]} material={materials.buttonCore}>

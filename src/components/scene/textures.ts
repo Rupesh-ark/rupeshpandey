@@ -22,66 +22,80 @@ export function createRadialTexture({ center, edge }: { center: string; edge: st
   return texture;
 }
 
-export function createConsoleTexture({ code, label, color, accent }: { code: string; label: string; color: string; accent: string }) {
+export function createConsoleTexture({ code, label, color }: { code: string; label: string; color: string; accent: string }) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 160;
   const context = canvas.getContext('2d');
 
   if (context) {
+    // A small silkscreened board: solder mask, gold edge plating, the
+    // section's indicator LED, and the label in the display face.
     context.clearRect(0, 0, canvas.width, canvas.height);
     const gradient = context.createLinearGradient(0, 0, 0, 160);
-    gradient.addColorStop(0, 'rgba(56, 40, 19, 0.96)');
-    gradient.addColorStop(0.5, 'rgba(40, 28, 13, 0.93)');
-    gradient.addColorStop(1, 'rgba(28, 19, 9, 0.96)');
+    gradient.addColorStop(0, '#16402d');
+    gradient.addColorStop(0.45, '#0e2a1e');
+    gradient.addColorStop(1, '#081a12');
     context.fillStyle = gradient;
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.beginPath();
+    context.roundRect(2, 2, 508, 156, 14);
+    context.fill();
 
-    context.strokeStyle = '#c9a05a';
+    context.strokeStyle = 'rgba(201, 162, 74, 0.55)';
     context.lineWidth = 2;
-    context.globalAlpha = 0.75;
-    context.beginPath();
-    context.moveTo(24, 14);
-    context.lineTo(488, 14);
     context.stroke();
-    context.globalAlpha = 0.45;
-    context.beginPath();
-    context.moveTo(24, 20);
-    context.lineTo(488, 20);
-    context.stroke();
-    context.globalAlpha = 0.45;
-    context.beginPath();
-    context.moveTo(24, 140);
-    context.lineTo(488, 140);
-    context.stroke();
-    context.globalAlpha = 0.7;
-    context.beginPath();
-    context.moveTo(24, 146);
-    context.lineTo(488, 146);
-    context.stroke();
-    context.globalAlpha = 1;
 
+    // Faint copper traces under the mask.
+    context.strokeStyle = 'rgba(46, 120, 82, 0.55)';
+    context.lineWidth = 3;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(330, 156);
+    context.lineTo(330, 136);
+    context.lineTo(350, 116);
+    context.lineTo(496, 116);
+    context.moveTo(380, 4);
+    context.lineTo(380, 26);
+    context.lineTo(400, 46);
+    context.lineTo(496, 46);
+    context.stroke();
+
+    // Mounting holes.
+    [[22, 22], [490, 22], [22, 138], [490, 138]].forEach(([x, y]) => {
+      context.fillStyle = '#c9a24a';
+      context.beginPath();
+      context.arc(x, y, 8, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = '#060a08';
+      context.beginPath();
+      context.arc(x, y, 4.5, 0, Math.PI * 2);
+      context.fill();
+    });
+
+    // Indicator LED in the section colour.
+    context.save();
+    context.shadowColor = color;
+    context.shadowBlur = 18;
     context.fillStyle = color;
     context.beginPath();
-    context.moveTo(45, 56);
-    context.lineTo(58, 70);
-    context.lineTo(45, 84);
-    context.lineTo(32, 70);
-    context.closePath();
+    context.arc(58, 66, 10, 0, Math.PI * 2);
     context.fill();
-    context.strokeStyle = 'rgba(43, 33, 24, 0.6)';
-    context.lineWidth = 1.5;
-    context.stroke();
+    context.restore();
+    context.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    context.beginPath();
+    context.arc(55, 63, 3, 0, Math.PI * 2);
+    context.fill();
 
-    context.fillStyle = '#ecdfbe';
-    context.font = label.length > 8 ? '700 28px Cinzel, Georgia, serif' : '700 32px Cinzel, Georgia, serif';
-    context.letterSpacing = '3px';
-    context.fillText(label.toUpperCase(), 74, 82);
-
-    context.fillStyle = accent;
-    context.font = '600 20px Cinzel, Georgia, serif';
+    context.fillStyle = '#e6ece2';
+    context.font = label.length > 8 ? "700 34px 'Chakra Petch', sans-serif" : "700 38px 'Chakra Petch', sans-serif";
     context.letterSpacing = '2px';
-    context.fillText(`EXHIBIT · ${code}`, 74, 118);
+    context.fillText(label.toUpperCase(), 84, 80);
+
+    context.fillStyle = 'rgba(230, 236, 226, 0.66)';
+    context.font = "500 17px 'Martian Mono', monospace";
+    context.letterSpacing = '2px';
+    context.fillText(`EXHIBIT · ${code}`, 86, 116);
   }
 
   const texture = new THREE.CanvasTexture(canvas);

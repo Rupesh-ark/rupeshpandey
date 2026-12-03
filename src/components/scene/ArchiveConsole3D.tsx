@@ -1,28 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getLifeProp, type LifePropId } from '../../data/lifeProps';
+import { useFontReadyVersion } from '../../hooks/useFontReadyVersion';
+import { PALETTE } from '../../theme/palette';
 import { setBodyCursor } from '../../utils/bodyCursor';
 import { createConsoleTexture } from './textures';
-
-function useFontReadyVersion() {
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    if (typeof document === 'undefined' || !('fonts' in document)) return;
-    let cancelled = false;
-
-    void document.fonts.ready.then(() => {
-      if (!cancelled) setVersion((current) => current + 1);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return version;
-}
 
 function ConsoleButton3D({
   label,
@@ -63,15 +46,15 @@ function ConsoleButton3D({
     >
       <mesh>
         <circleGeometry args={[0.072, 40]} />
-        <meshBasicMaterial color={active ? '#241608' : '#140c06'} transparent opacity={0.92} side={THREE.DoubleSide} forceSinglePass />
+        <meshBasicMaterial color={active ? '#1d2220' : PALETTE.chip} transparent opacity={0.94} side={THREE.DoubleSide} forceSinglePass />
       </mesh>
       <mesh position={[0, 0, 0.002]}>
         <ringGeometry args={[0.062, 0.072, 48]} />
-        <meshBasicMaterial color="#a07c3e" transparent opacity={0.85} side={THREE.DoubleSide} forceSinglePass />
+        <meshBasicMaterial color={PALETTE.gold} transparent opacity={0.85} side={THREE.DoubleSide} forceSinglePass />
       </mesh>
       <mesh position={[0, 0, 0.004]}>
         <ringGeometry args={[0.05, 0.053, 48]} />
-        <meshBasicMaterial color="#a07c3e" transparent opacity={0.4} side={THREE.DoubleSide} forceSinglePass />
+        <meshBasicMaterial color={PALETTE.gold} transparent opacity={0.4} side={THREE.DoubleSide} forceSinglePass />
       </mesh>
       {variant === 'download' ? (
         <group>
@@ -184,12 +167,12 @@ export function ArchiveConsole3D({
       </mesh>
       <mesh position={[-0.14, 0, -0.01]}>
         <planeGeometry args={[0.48, 0.16]} />
-        <meshBasicMaterial color="#0f0905" transparent opacity={0.65} side={THREE.DoubleSide} forceSinglePass />
+        <meshBasicMaterial color={PALETTE.void} transparent opacity={0.7} side={THREE.DoubleSide} forceSinglePass />
       </mesh>
-      <ConsoleButton3D label="Download detailed CV" x={0.16} color="#eadfc4" variant="download" onClick={onDownloadCv} />
-      <ConsoleButton3D label={musicEnabled ? 'Disable music pulse' : 'Enable music pulse'} x={0.32} color={musicEnabled ? activeProp.accent : '#8a7f6a'} variant="music" active={musicEnabled} onClick={onToggleMusic} />
+      <ConsoleButton3D label="Download detailed CV" x={0.16} color={PALETTE.silkscreen} variant="download" onClick={onDownloadCv} />
+      <ConsoleButton3D label={musicEnabled ? 'Disable music pulse' : 'Enable music pulse'} x={0.32} color={musicEnabled ? PALETTE.phosphor : '#8a968f'} variant="music" active={musicEnabled} onClick={onToggleMusic} />
       <ConsoleButton3D label="Spin archive device" x={0.48} color={activeProp.color} variant="spin" onClick={onSpin} />
-      <ConsoleButton3D label="Close archive" x={0.64} color="#eadfc4" variant="close" onClick={onClose} />
+      <ConsoleButton3D label="Close archive" x={0.64} color={PALETTE.silkscreen} variant="close" onClick={onClose} />
     </group>
   );
 }

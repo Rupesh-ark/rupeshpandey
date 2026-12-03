@@ -1,36 +1,21 @@
+/* The specimen plate is a small circuit board: solder-mask green with faint
+   copper traces, gold mounting holes at the corners, white silkscreen
+   headings, gold pads as bullets, and an SMD chip marked RP where the wax
+   seal used to be. Its status LED lights in the section colour when the
+   trace pulse from the capsule arrives (see TracePulse). */
 .specimen-plate {
-  --plate-accent: #a32e22;
-  --plate-secondary: #d9a441;
-  --plate-ink: #2b2118;
+  --plate-accent: #ff4a3d;
+  --plate-secondary: #c9a24a;
   --plate-left: clamp(2rem, 4vw, 4rem);
   --plate-top: clamp(4.5rem, 10vh, 6.5rem);
   --plate-width: clamp(29rem, 38vw, 36rem);
   --plate-height: clamp(21rem, 62vh, 42rem);
-  --plate-cut: clamp(2.35rem, 4vw, 3.4rem);
   --plate-pad-top: clamp(1.25rem, 2.5vh, 1.7rem);
-  --plate-pad-right: calc(var(--plate-cut) + 0.92rem);
+  --plate-pad-right: clamp(1.8rem, 2.6vw, 2.3rem);
   --plate-pad-bottom: clamp(1.25rem, 2.4vh, 1.6rem);
-  --plate-pad-left: calc(var(--plate-cut) + 1.05rem);
-  --plate-deckle: polygon(
-    2px 2px,
-    22% 0,
-    44% 3px,
-    66% 1px,
-    86% 2px,
-    calc(100% - 2px) 1px,
-    100% 24%,
-    calc(100% - 3px) 52%,
-    100% 78%,
-    calc(100% - 2px) calc(100% - 2px),
-    78% 100%,
-    56% calc(100% - 3px),
-    34% 100%,
-    14% calc(100% - 2px),
-    2px calc(100% - 1px),
-    0 76%,
-    3px 50%,
-    0 24%
-  );
+  --plate-pad-left: clamp(1.8rem, 2.6vw, 2.3rem);
+  --plate-hole: 0.95rem;
+  --pulse-ms: 620ms;
   position: fixed;
   top: var(--plate-top);
   left: var(--plate-left);
@@ -43,22 +28,21 @@
   max-height: var(--plate-height);
   overflow: hidden;
   transition: height 340ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  color: var(--plate-ink);
+  color: var(--silk);
   background:
-    radial-gradient(ellipse at 6% 50%, color-mix(in srgb, var(--plate-accent), transparent 90%), transparent 44%),
-    radial-gradient(ellipse at 94% 50%, color-mix(in srgb, var(--plate-secondary), transparent 90%), transparent 46%),
-    linear-gradient(122deg, #eadfc4, #dccfae);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%231e5e3e' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 40h70l20 20h60l15-15h75'/%3E%3Cpath d='M0 150h40l25-25h55'/%3E%3Cpath d='M120 240v-50l20-20v-40'/%3E%3Cpath d='M200 240v-35l-20-20h-40'/%3E%3Cpath d='M240 110h-35l-15 15v40'/%3E%3Cpath d='M30 0v18l12 12'/%3E%3C/g%3E%3Cg fill='none' stroke='%231e5e3e' stroke-width='1.4'%3E%3Ccircle cx='165' cy='45' r='3.2'/%3E%3Ccircle cx='120' cy='125' r='3.2'/%3E%3Ccircle cx='140' cy='130' r='3.2'/%3E%3Ccircle cx='190' cy='165' r='3.2'/%3E%3Ccircle cx='42' cy='30' r='3.2'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 240px 240px,
+    radial-gradient(ellipse at 18% 0%, rgba(77, 255, 145, 0.05), transparent 55%),
+    linear-gradient(160deg, var(--mask-raised), var(--mask) 38%, var(--mask-deep));
+  border-radius: 0.7rem;
   box-shadow:
-    inset 0 0 42px rgba(107, 85, 39, 0.14),
-    inset 0 0 0 1px rgba(107, 85, 39, 0.35),
-    inset 0 0 0 4px rgba(107, 85, 39, 0.12);
-  clip-path: var(--plate-deckle);
-  filter:
-    drop-shadow(0 6px 14px rgba(20, 10, 4, 0.4))
-    drop-shadow(0 22px 48px rgba(20, 10, 4, 0.5));
+    inset 0 0 0 1px rgba(201, 162, 74, 0.3),
+    inset 0 1px 0 rgba(230, 236, 226, 0.06),
+    0 0 0 1px #030604,
+    0 8px 18px rgba(0, 0, 0, 0.45),
+    0 26px 60px rgba(0, 0, 0, 0.55);
   isolation: isolate;
   pointer-events: auto;
-  transform: rotate(-1.4deg);
   animation: plate-deploy 340ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -69,65 +53,51 @@
   content: '';
 }
 
+/* Plated mounting holes in all four corners. */
 .specimen-plate::before {
-  inset: 0.6rem;
+  inset: 0;
   z-index: 0;
   background:
-    radial-gradient(ellipse at 12% 18%, rgba(107, 85, 39, 0.08), transparent 46%),
-    radial-gradient(ellipse at 82% 24%, rgba(107, 85, 39, 0.06), transparent 42%),
-    radial-gradient(ellipse at 68% 82%, rgba(107, 85, 39, 0.07), transparent 44%),
-    radial-gradient(ellipse at 24% 88%, rgba(107, 85, 39, 0.05), transparent 40%),
-    radial-gradient(circle at 46% 52%, rgba(160, 124, 62, 0.05), transparent 58%);
-  opacity: 0.9;
+    radial-gradient(circle at var(--plate-hole) var(--plate-hole), var(--void) 0 0.2rem, var(--gold) 0.22rem 0.36rem, var(--gold-deep) 0.38rem, transparent 0.42rem),
+    radial-gradient(circle at calc(100% - var(--plate-hole)) var(--plate-hole), var(--void) 0 0.2rem, var(--gold) 0.22rem 0.36rem, var(--gold-deep) 0.38rem, transparent 0.42rem),
+    radial-gradient(circle at var(--plate-hole) calc(100% - var(--plate-hole)), var(--void) 0 0.2rem, var(--gold) 0.22rem 0.36rem, var(--gold-deep) 0.38rem, transparent 0.42rem),
+    radial-gradient(circle at calc(100% - var(--plate-hole)) calc(100% - var(--plate-hole)), var(--void) 0 0.2rem, var(--gold) 0.22rem 0.36rem, var(--gold-deep) 0.38rem, transparent 0.42rem);
 }
 
-/* Wax seal stamped near the top-right corner of the card — the archive's own
-   RP monogram pressed into section-tinted wax. */
+/* SMD chip, silkscreened RP: a dark body over a row of gold gull-wing pins,
+   with the pin-1 dot. */
 .specimen-plate::after {
-  top: 0.9rem;
-  right: 1rem;
+  top: 0.78rem;
+  right: 2.2rem;
   z-index: 5;
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
+  width: 2.9rem;
+  height: 1.75rem;
   content: 'RP' / '';
-  color: rgba(38, 10, 7, 0.82);
-  font-family: 'Cinzel', serif;
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  color: rgba(230, 236, 226, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   line-height: 1;
-  text-shadow:
-    0 1px 0 rgba(255, 219, 196, 0.3),
-    0 -1px 1px rgba(26, 5, 3, 0.55);
   background:
-    radial-gradient(circle at 50% 50%, transparent 58%, rgba(48, 10, 8, 0.55) 61%, transparent 67%),
-    radial-gradient(circle at 32% 26%, rgba(255, 224, 200, 0.34), transparent 38%),
-    radial-gradient(circle at 50% 50%, transparent 40%, rgba(38, 10, 7, 0.38) 43% 46%, transparent 49%),
-    radial-gradient(
-      circle at 58% 66%,
-      color-mix(in srgb, var(--plate-accent), #6e2417 28%),
-      color-mix(in srgb, var(--plate-accent), #2e0a06 58%) 78%
-    );
-  box-shadow:
-    inset 0.12rem 0.12rem 0.3rem rgba(255, 214, 198, 0.38),
-    inset -0.14rem -0.16rem 0.36rem rgba(38, 8, 6, 0.72),
-    0 0.14rem 0.42rem rgba(20, 10, 4, 0.5);
-  transform: rotate(8deg);
-  opacity: 0.96;
+    radial-gradient(circle at 0.42rem 0.66rem, rgba(230, 236, 226, 0.5) 0 0.06rem, transparent 0.09rem),
+    linear-gradient(180deg, #1d2220, var(--chip) 60%, #090b0a) center / 100% 60% no-repeat,
+    repeating-linear-gradient(90deg, var(--gold) 0 0.15rem, transparent 0.15rem 0.38rem) 0.32rem 0 / calc(100% - 0.5rem) 100% no-repeat;
+  border-radius: 1px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
 }
 
 @keyframes plate-deploy {
   from {
     opacity: 0;
-    transform: translateX(-8px) rotate(-1.4deg);
+    transform: translateX(-8px);
   }
 
   to {
     opacity: 1;
-    transform: rotate(-1.4deg);
+    transform: none;
   }
 }
 
@@ -140,50 +110,71 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  scrollbar-color: color-mix(in srgb, var(--bronze), transparent 40%) transparent;
+  scrollbar-color: color-mix(in srgb, var(--trace), var(--silk) 18%) transparent;
   scrollbar-width: thin;
   touch-action: pan-y;
 }
 
-/* The catalog line doubles as the fold tab: tapping it collapses the slip
-   down to just this row. Bordered like the header's exhibit plaque so it
-   reads as a control, not a caption. */
+/* The catalog line doubles as the fold tab: a silkscreened component
+   outline with the board's status LED. Tapping it collapses the board down
+   to this row. */
 .specimen-plate__catalog {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.55rem;
   align-items: center;
   width: fit-content;
-  margin: 0 0 0.72rem;
-  padding: 0.34rem 0.58rem;
-  color: color-mix(in srgb, var(--plate-accent), var(--plate-ink) 45%);
-  font-family: 'Cinzel', serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  margin: 0 0 0.9rem;
+  padding: 0.36rem 0.6rem;
+  color: var(--silk);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: linear-gradient(120deg, rgba(107, 85, 39, 0.1), rgba(107, 85, 39, 0.03));
-  border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--plate-secondary), var(--plate-ink) 30%), transparent 30%);
-  box-shadow: inset 0 0 0 1px rgba(234, 223, 196, 0.35);
+  background: transparent;
+  border: 1px solid rgba(230, 236, 226, 0.55);
+  border-radius: 2px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .specimen-plate__catalog:hover {
-  color: var(--plate-ink);
-  background: linear-gradient(120deg, rgba(107, 85, 39, 0.16), rgba(107, 85, 39, 0.06));
-  border-color: color-mix(in srgb, var(--plate-accent), var(--plate-ink) 30%);
+  background: rgba(230, 236, 226, 0.06);
+  border-color: var(--silk);
 }
 
 .specimen-plate__catalog:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--plate-accent), transparent 42%);
+  outline: 2px solid var(--phosphor);
+  outline-offset: 2px;
+}
+
+/* Status LED: dark until the trace pulse arrives, then lit in the section
+   colour. Remounted per section so the sequence replays. */
+.specimen-plate__led {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--plate-accent) 45%, color-mix(in srgb, var(--plate-accent), #000 45%));
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 0 6px var(--plate-accent),
+    0 0 14px color-mix(in srgb, var(--plate-accent), transparent 45%);
+  animation: plate-led-on 180ms var(--pulse-ms) both;
+}
+
+@keyframes plate-led-on {
+  from {
+    background: #1a1f1c;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  }
 }
 
 .specimen-plate__fold {
-  width: 0.56rem;
-  height: 0.4rem;
+  width: 0.5rem;
+  height: 0.36rem;
   margin-left: 0.08rem;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--plate-secondary), var(--plate-ink) 30%), color-mix(in srgb, var(--plate-accent), var(--plate-ink) 30%));
+  background: var(--silk-dim);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -200,20 +191,13 @@
   transform: rotate(180deg);
 }
 
-.specimen-plate__tick {
-  width: 0.82rem;
-  height: 0.32rem;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--plate-secondary), var(--plate-ink) 30%), color-mix(in srgb, var(--plate-accent), var(--plate-ink) 30%));
-  clip-path: polygon(0 0, 100% 0, calc(100% - 0.18rem) 100%, 0 100%);
-}
-
 .specimen-plate__role {
   max-width: 29rem;
-  margin: 0 0 1.2rem;
-  color: color-mix(in srgb, var(--plate-ink), transparent 8%);
-  font-size: 1.16rem;
+  margin: 0 0 1.25rem;
+  color: var(--silk);
+  font-size: 1.04rem;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .specimen-plate__profile {
@@ -227,19 +211,59 @@
   position: relative;
   align-self: center;
   width: min(13.4rem, 100%);
-  margin: 0;
+  margin: 0 0 0.7rem;
   aspect-ratio: 1;
 }
 
+/* The portrait is mounted like a camera module: a recessed window with a
+   silkscreen outline, so the board's traces route around it rather than
+   through it, a gold pad row underneath, and a reference label above. */
+.specimen-plate__portrait-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(77, 255, 145, 0.12), transparent 62%),
+    linear-gradient(180deg, #0b2218, #050f0a);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px rgba(230, 236, 226, 0.38),
+    inset 0 0 0 4px #050f0a,
+    inset 0 0 0 5px rgba(201, 162, 74, 0.35),
+    inset 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+.specimen-plate__portrait::before {
+  position: absolute;
+  bottom: -0.58rem;
+  left: 50%;
+  width: 62%;
+  height: 0.32rem;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 0.36rem, transparent 0.36rem 0.62rem);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.specimen-plate__portrait::after {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.6rem;
+  z-index: 2;
+  color: var(--silk-dim);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+  content: 'CAM1' / '';
+}
+
 .specimen-plate__portrait img {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  filter: sepia(0.32) contrast(1.04) saturate(0.92) drop-shadow(0 6px 14px rgba(43, 33, 24, 0.28));
-  -webkit-mask-image: linear-gradient(180deg, #000 76%, rgba(0, 0, 0, 0.85) 90%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 76%, rgba(0, 0, 0, 0.85) 90%, transparent 100%);
+  filter: grayscale(0.1) contrast(1.04);
 }
 
 .specimen-plate__profile-copy {
@@ -249,80 +273,54 @@
 .specimen-plate__notes {
   position: relative;
   display: grid;
-  gap: 0.5rem;
-  padding-top: 0.16rem;
+  gap: 0;
+  padding-top: 0;
   margin: 0;
-}
-
-.specimen-plate__notes::before {
-  position: absolute;
-  top: -0.58rem;
-  right: 18%;
-  left: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(43, 33, 24, 0.32),
-    rgba(160, 124, 62, 0.28),
-    transparent
-  );
-  opacity: 0.7;
-  content: '';
+  border-top: 1px solid color-mix(in srgb, var(--trace), var(--silk) 12%);
 }
 
 .specimen-plate__note {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(5.35rem, 0.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(5.6rem, 0.3fr) minmax(0, 1fr);
   gap: 0.75rem;
   align-items: baseline;
   min-height: 2rem;
-  padding: 0.28rem 0.62rem 0.3rem 0.82rem;
-  background:
-    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--plate-secondary), transparent 92%), transparent 60%),
-    linear-gradient(90deg, rgba(107, 85, 39, 0.05), transparent 72%);
-  border-bottom: 1px solid rgba(43, 33, 24, 0.2);
-  clip-path: polygon(0.5rem 0, 100% 0, calc(100% - 0.46rem) 100%, 0 100%, 0 0.5rem);
+  padding: 0.55rem 0.2rem 0.55rem 1.15rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--trace), transparent 20%);
 }
 
-.specimen-plate__note:nth-child(odd) {
-  margin-left: clamp(0.14rem, 0.65vw, 0.48rem);
-}
-
-.specimen-plate__note:nth-child(even) {
-  margin-right: clamp(0.22rem, 0.85vw, 0.7rem);
-}
-
+/* Gold SMD pad as the bullet. */
 .specimen-plate__note::before {
   position: absolute;
-  top: 0.8rem;
+  top: 0.82rem;
   left: 0.2rem;
-  width: 0.32rem;
-  height: 0.32rem;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--plate-secondary), var(--plate-ink) 22%), color-mix(in srgb, var(--plate-accent), var(--plate-ink) 22%));
-  clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%);
+  width: 0.36rem;
+  height: 0.56rem;
+  background: linear-gradient(160deg, #e6c878, var(--gold) 45%, var(--gold-deep));
+  border-radius: 1px;
   content: '';
 }
 
 .specimen-plate__note dt {
-  color: color-mix(in srgb, var(--plate-accent), var(--plate-ink) 45%);
-  font-family: 'Cinzel', serif;
-  font-size: 0.72rem;
-  font-weight: 700;
+  color: var(--silk-dim);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
   letter-spacing: 0.1em;
 }
 
 .specimen-plate__note dd {
   margin: 0;
-  color: rgba(43, 33, 24, 0.92);
-  font-size: 1rem;
+  color: var(--silk);
+  font-size: 0.98rem;
   line-height: 1.42;
 }
 
 .specimen-plate__record-content,
 .specimen-plate__record-link {
   display: grid;
-  gap: 0.08rem;
+  gap: 0.1rem;
   width: fit-content;
   max-width: 100%;
   color: inherit;
@@ -331,29 +329,29 @@
 }
 
 .specimen-plate__record-title {
-  color: rgba(43, 33, 24, 0.9);
+  color: var(--silk);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .specimen-plate__record-detail {
-  color: rgba(43, 33, 24, 0.78);
-  font-size: 0.9rem;
-  line-height: 1.34;
+  color: var(--silk-dim);
+  font-size: 0.86rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .specimen-plate__record-link .specimen-plate__record-title {
-  color: color-mix(in srgb, var(--plate-accent), var(--plate-ink) 20%);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--plate-accent), transparent 55%);
+  text-decoration-color: color-mix(in srgb, var(--phosphor), transparent 50%);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
 }
 
 .specimen-plate__record-link:hover .specimen-plate__record-title,
 .specimen-plate__record-link:focus-visible .specimen-plate__record-title {
-  color: var(--plate-accent);
-  text-decoration-color: var(--plate-accent);
+  color: var(--phosphor);
+  text-decoration-color: var(--phosphor);
 }
 
 .specimen-plate__record-link:focus-visible {
@@ -361,7 +359,7 @@
 }
 
 .specimen-plate__record-link:focus-visible .specimen-plate__record-title {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--plate-accent), transparent 42%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--phosphor), transparent 40%);
 }
 
 .specimen-plate__scroll-cue {
@@ -371,9 +369,8 @@
   left: 0;
   z-index: 3;
   height: 3rem;
-  background:
-    linear-gradient(180deg, transparent, color-mix(in srgb, var(--paper-2), transparent 30%) 55%, var(--paper-2) 92%),
-    linear-gradient(90deg, transparent, rgba(160, 124, 62, 0.12), transparent);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--mask-deep), transparent 25%) 55%, var(--mask-deep) 92%);
+  border-radius: 0 0 0.7rem 0.7rem;
   pointer-events: none;
 }
 
@@ -383,7 +380,7 @@
   bottom: 0.52rem;
   left: var(--plate-pad-left);
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(43, 33, 24, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, var(--trace), transparent);
   content: '';
 }
 
@@ -395,15 +392,14 @@
     --mobile-plate-height: min(48vh, 23rem);
   }
 
-  /* Docked ledger slip: the sheet sits square with the screen (the desk-tilt
-     reads as misalignment when the paper runs edge to edge) and only grows as
-     tall as its entries, up to the dock line. */
+  /* Docked board: runs edge to edge above the bottom of the screen and only
+     grows as tall as its entries, up to the dock line. */
   .specimen-plate {
-    --plate-cut: clamp(1.55rem, 7vw, 2.35rem);
     --plate-pad-top: 0.92rem;
     --plate-pad-right: clamp(1.3rem, 5.6vw, 1.85rem);
     --plate-pad-bottom: 1.5rem;
-    --plate-pad-left: clamp(1.55rem, 6.2vw, 2.05rem);
+    --plate-pad-left: clamp(1.4rem, 6vw, 1.95rem);
+    --plate-hole: 0.7rem;
     top: auto;
     right: var(--mobile-plate-right);
     bottom: var(--mobile-plate-bottom);
@@ -412,43 +408,30 @@
     height: auto;
     min-height: 0;
     max-height: var(--mobile-plate-height);
-    transform: none;
     animation: none;
     transition: none;
   }
 
-  .specimen-plate::before {
-    inset: 0.42rem;
-  }
-
   .specimen-plate::after {
-    top: 0.6rem;
-    right: 0.62rem;
-    width: 1.7rem;
-    height: 1.7rem;
-    font-size: 0.58rem;
+    top: 0.55rem;
+    right: 1.6rem;
+    transform: scale(0.82);
+    transform-origin: top right;
   }
 
   .specimen-plate__catalog {
     flex-wrap: wrap;
-    gap: 0.36rem;
-    margin-bottom: 0.5rem;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
     padding: 0.3rem 0.5rem;
-    font-size: 0.64rem;
-    letter-spacing: 0.12em;
-  }
-
-  .specimen-plate__tick {
-    width: 0.58rem;
+    font-size: 0.6rem;
   }
 
   .specimen-plate__role {
     max-width: none;
     margin-bottom: 0.85rem;
-    color: #2b2118;
-    font-size: 0.98rem;
-    font-weight: 600;
-    line-height: 1.4;
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
 
   .specimen-plate__profile {
@@ -461,62 +444,36 @@
     width: min(7.8rem, 100%);
   }
 
-  .specimen-plate__notes {
-    gap: 0.34rem;
-    padding-top: 0.58rem;
-    margin-top: 0.58rem;
-  }
-
-  .specimen-plate__notes::before {
-    top: 0;
-    right: 12%;
-    opacity: 0.34;
-  }
-
-  /* Ledger entries stack label-over-value: at phone widths the side-by-side
-     columns cramp every value into ragged wraps beside a half-empty label. */
+  /* Entries stack label-over-value: at phone widths side-by-side columns
+     cramp every value into ragged wraps beside a half-empty label. */
   .specimen-plate__note {
     grid-template-columns: 1fr;
     gap: 0.18rem;
     align-items: start;
     min-height: auto;
-    padding: 0.44rem 0.5rem 0.52rem 0.72rem;
-    clip-path: polygon(0.34rem 0, 100% 0, calc(100% - 0.34rem) 100%, 0 100%, 0 0.34rem);
-  }
-
-  .specimen-plate__note:nth-child(odd),
-  .specimen-plate__note:nth-child(even) {
-    margin-right: 0;
-    margin-left: 0;
+    padding: 0.5rem 0.2rem 0.55rem 1rem;
   }
 
   .specimen-plate__note::before {
     top: 0.62rem;
-    width: 0.26rem;
-    height: 0.26rem;
+    left: 0.15rem;
+    width: 0.3rem;
+    height: 0.46rem;
   }
 
   .specimen-plate__note dt {
-    font-size: 0.6rem;
-    letter-spacing: 0.14em;
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
   }
 
   .specimen-plate__note dd {
-    color: #2b2118;
     font-size: 0.92rem;
-    font-weight: 500;
     line-height: 1.4;
   }
 
-  .specimen-plate__record-title {
-    color: #2b2118;
-  }
-
   .specimen-plate__record-detail {
-    color: rgba(43, 33, 24, 0.9);
     font-size: 0.82rem;
-    font-weight: 500;
-    line-height: 1.34;
+    line-height: 1.36;
   }
 
   .specimen-plate__scroll-cue {
@@ -533,7 +490,6 @@
   }
 
   .specimen-plate {
-    --plate-cut: clamp(1.25rem, 7vw, 1.8rem);
     --plate-pad-top: 0.74rem;
     --plate-pad-right: 1.12rem;
     --plate-pad-bottom: 0.86rem;
@@ -552,5 +508,10 @@
   .specimen-plate__portrait {
     width: 7.4rem;
   }
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .specimen-plate__led {
+    animation: none;
+  }
 }

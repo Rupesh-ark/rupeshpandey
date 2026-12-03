@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
+import { PALETTE } from '../../theme/palette';
 import { createRadialTexture } from './textures';
 
 const TICK_ANGLES = Array.from({ length: 24 }, (_, index) => (index / 24) * Math.PI * 2);
@@ -32,8 +33,8 @@ function StaticInstances({ matrices, children }: { matrices: THREE.Matrix4[]; ch
 }
 
 export function InspectionSurface() {
-  const shadowTexture = useMemo(() => createRadialTexture({ center: 'rgba(12, 7, 3, 0.58)', edge: 'rgba(12, 7, 3, 0)' }), []);
-  const auraTexture = useMemo(() => createRadialTexture({ center: 'rgba(163, 46, 34, 0.22)', edge: 'rgba(163, 46, 34, 0)' }), []);
+  const shadowTexture = useMemo(() => createRadialTexture({ center: 'rgba(0, 0, 0, 0.6)', edge: 'rgba(0, 0, 0, 0)' }), []);
+  const auraTexture = useMemo(() => createRadialTexture({ center: 'rgba(77, 255, 145, 0.16)', edge: 'rgba(77, 255, 145, 0)' }), []);
   const tickMatrices = useMemo(() => {
     const major: THREE.Matrix4[] = [];
     const minor: THREE.Matrix4[] = [];
@@ -79,24 +80,24 @@ export function InspectionSurface() {
       {[1.25, 1.55, 1.88].map((radius, index) => (
         <mesh key={radius} position={[0, -1.226 + index * 0.002, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[radius, 0.006, 8, 96]} />
-          <meshBasicMaterial color={index === 1 ? '#d9a441' : '#a32e22'} transparent opacity={index === 1 ? 0.22 : 0.16} blending={THREE.AdditiveBlending} depthWrite={false} />
+          <meshBasicMaterial color={index === 1 ? PALETTE.gold : PALETTE.phosphor} transparent opacity={index === 1 ? 0.22 : 0.16} blending={THREE.AdditiveBlending} depthWrite={false} />
         </mesh>
       ))}
       <StaticInstances matrices={tickMatrices.major}>
         <boxGeometry args={[0.01, 0.004, 0.18]} />
-        <meshBasicMaterial color="#a07c3e" transparent opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color={PALETTE.trace} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} />
       </StaticInstances>
       <StaticInstances matrices={tickMatrices.minor}>
         <boxGeometry args={[0.01, 0.004, 0.08]} />
-        <meshBasicMaterial color="#a07c3e" transparent opacity={0.13} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color={PALETTE.trace} transparent opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} />
       </StaticInstances>
       <StaticInstances matrices={beamMatrices.long}>
         <planeGeometry args={[0.018, 0.82]} />
-        <meshBasicMaterial color="#a07c3e" transparent opacity={0.055} side={THREE.DoubleSide} forceSinglePass blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color={PALETTE.trace} transparent opacity={0.055} side={THREE.DoubleSide} forceSinglePass blending={THREE.AdditiveBlending} depthWrite={false} />
       </StaticInstances>
       <StaticInstances matrices={beamMatrices.short}>
         <planeGeometry args={[0.018, 0.48]} />
-        <meshBasicMaterial color="#a07c3e" transparent opacity={0.032} side={THREE.DoubleSide} forceSinglePass blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial color={PALETTE.trace} transparent opacity={0.032} side={THREE.DoubleSide} forceSinglePass blending={THREE.AdditiveBlending} depthWrite={false} />
       </StaticInstances>
     </group>
   );

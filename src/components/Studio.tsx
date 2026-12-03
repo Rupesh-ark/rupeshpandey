@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LIFE_PROPS, getLifeProp, type LifePropId } from '../data/lifeProps';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { PALETTE } from '../theme/palette';
 import { CircularFloor } from './studio/CircularFloor';
 import { FeaturedChamber } from './studio/FeaturedChamber';
 import { ORBIT_HEIGHT, OrbitLogo, getOrbitConfig } from './studio/OrbitLogo';
@@ -47,7 +48,7 @@ export function Studio({ visible, activePropId, musicEnabled, audioEnergyRef, pe
             <group rotation={[orbit.inclination, 0, 0]}>
               <mesh rotation={[Math.PI / 2, 0, 0]}>
                 <torusGeometry args={[orbit.radius, 0.0035, 6, 96]} />
-                <meshBasicMaterial color="#a07c3e" transparent opacity={0.16} depthWrite={false} />
+                <meshBasicMaterial color={PALETTE.phosphor} transparent opacity={0.12} depthWrite={false} />
               </mesh>
               {prop.id !== activePropId && (
                 <OrbitLogo prop={prop} index={index} reducedMotion={reducedMotion} animatedRef={animatedRef} onSelect={onSelectProp} />

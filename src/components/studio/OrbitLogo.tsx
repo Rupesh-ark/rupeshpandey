@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LIFE_PROPS, type LifeProp, type LifePropId } from '../../data/lifeProps';
+import { PALETTE } from '../../theme/palette';
 import { LogoBillboard } from './LogoBillboard';
 
 // Solar-system layout: each exhibit token owns an orbit — staggered radii,
@@ -64,7 +65,7 @@ export function OrbitLogo({
       <LogoBillboard prop={prop} active={false} size={0.08} reducedMotion={reducedMotion} animatedRef={animatedRef} onClick={() => onSelect(prop.id)} />
       <mesh position={[0, 0, -0.018]}>
         <ringGeometry args={[0.093, 0.104, 48]} />
-        <meshBasicMaterial color="#a07c3e" transparent opacity={0.3} side={THREE.DoubleSide} forceSinglePass depthWrite={false} />
+        <meshBasicMaterial color={PALETTE.gold} transparent opacity={0.3} side={THREE.DoubleSide} forceSinglePass depthWrite={false} />
       </mesh>
     </group>
   );

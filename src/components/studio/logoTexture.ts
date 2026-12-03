@@ -3,28 +3,29 @@ import * as THREE from 'three';
 import type { LifeProp } from '../../data/lifeProps';
 
 /**
- * Section tokens drawn as aged exhibition medallions: a dark bronze coin
- * with a stamped double-ring rim and the section symbol as engraved line
- * art in the section's pigment. No fills, no glow — candlelit metal.
+ * Section tokens drawn as small round circuit boards: solder-mask field, a
+ * gold plated rim ringed with vias, and the section symbol as a lit trace in
+ * the section's LED colour.
  */
 
 type Draw = (context: CanvasRenderingContext2D) => void;
 
-/** Draw a groove shadow pass below, then the pigment pass — engraved relief. */
+/** A wide soft glow pass in the LED colour, then a bright core line. */
 function engrave(context: CanvasRenderingContext2D, color: string, lineWidth: number, draw: Draw) {
   context.lineCap = 'round';
   context.lineJoin = 'round';
   context.fillStyle = 'transparent';
 
   context.save();
-  context.translate(0, 2.4);
-  context.strokeStyle = 'rgba(8, 4, 1, 0.6)';
-  context.lineWidth = lineWidth + 1.5;
+  context.shadowColor = color;
+  context.shadowBlur = 16;
+  context.strokeStyle = color;
+  context.lineWidth = lineWidth;
   draw(context);
   context.restore();
 
-  context.strokeStyle = color;
-  context.lineWidth = lineWidth;
+  context.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  context.lineWidth = Math.max(1.5, lineWidth * 0.35);
   draw(context);
 }
 
@@ -128,35 +129,44 @@ function strokeLetter(context: CanvasRenderingContext2D) {
 function drawCoinBase(context: CanvasRenderingContext2D) {
   context.clearRect(0, 0, 256, 256);
 
-  // Coin field: warm-centered aged bronze.
-  const field = context.createRadialGradient(118, 100, 14, 128, 128, 118);
-  field.addColorStop(0, '#3d2c15');
-  field.addColorStop(0.55, '#281a0b');
-  field.addColorStop(1, '#150d05');
+  // Board field: solder mask, a touch lighter at the top-left.
+  const field = context.createRadialGradient(108, 96, 14, 128, 128, 118);
+  field.addColorStop(0, '#16402d');
+  field.addColorStop(0.6, '#0e2a1e');
+  field.addColorStop(1, '#081a12');
   context.fillStyle = field;
   context.beginPath();
   context.arc(128, 128, 112, 0, Math.PI * 2);
   context.fill();
 
-  // Coin edge and stamped double-ring rim.
-  context.strokeStyle = '#0f0a04';
+  // Board edge, gold plated rim, and a ring of vias inside it.
+  context.strokeStyle = '#030604';
   context.lineWidth = 5;
   context.beginPath();
   context.arc(128, 128, 109, 0, Math.PI * 2);
   context.stroke();
 
-  context.strokeStyle = '#c9a05a';
-  context.globalAlpha = 0.6;
-  context.lineWidth = 3;
+  context.strokeStyle = '#c9a24a';
+  context.globalAlpha = 0.85;
+  context.lineWidth = 4;
   context.beginPath();
   context.arc(128, 128, 101, 0, Math.PI * 2);
   context.stroke();
-  context.globalAlpha = 0.28;
-  context.lineWidth = 2;
-  context.beginPath();
-  context.arc(128, 128, 92, 0, Math.PI * 2);
-  context.stroke();
   context.globalAlpha = 1;
+
+  for (let index = 0; index < 16; index += 1) {
+    const angle = (index / 16) * Math.PI * 2;
+    const x = 128 + Math.cos(angle) * 90;
+    const y = 128 + Math.sin(angle) * 90;
+    context.fillStyle = '#c9a24a';
+    context.beginPath();
+    context.arc(x, y, 3.4, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#081a12';
+    context.beginPath();
+    context.arc(x, y, 1.5, 0, Math.PI * 2);
+    context.fill();
+  }
 }
 
 function toTexture(canvas: HTMLCanvasElement) {
@@ -185,28 +195,17 @@ function createLogoTexture(prop: LifeProp) {
     if (prop.id === 'education') engrave(context, prop.color, 6, strokeMortarboard);
     if (prop.id === 'contact') {
       engrave(context, prop.color, 5.5, strokeLetter);
-      // The letter's wax seal — the coin's one solid element.
+      // The letter's gold pad where the seal used to be.
       context.fillStyle = prop.accent;
       context.beginPath();
-      context.arc(128, 134, 12, 0, Math.PI * 2);
+      context.arc(128, 134, 10, 0, Math.PI * 2);
       context.fill();
-      context.strokeStyle = 'rgba(8, 4, 1, 0.55)';
-      context.lineWidth = 2;
-      context.stroke();
     }
 
-    // Small stamped fleuron at the coin's foot.
-    context.strokeStyle = prop.accent;
-    context.globalAlpha = 0.55;
-    context.lineWidth = 2.5;
-    context.beginPath();
-    context.moveTo(128, 190);
-    context.lineTo(137, 199);
-    context.lineTo(128, 208);
-    context.lineTo(119, 199);
-    context.closePath();
-    context.stroke();
-    context.globalAlpha = 1;
+    // Two gold SMD pads at the board's foot.
+    context.fillStyle = prop.accent;
+    context.fillRect(112, 192, 11, 15);
+    context.fillRect(133, 192, 11, 15);
   }
 
   return toTexture(canvas);

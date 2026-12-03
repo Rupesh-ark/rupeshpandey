@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { LifeProp } from '../../data/lifeProps';
+import { PALETTE } from '../../theme/palette';
 import { EMBLEM_Y, PANEL_ANGLES } from './constants';
 import { LogoBillboard } from './LogoBillboard';
 
@@ -33,14 +34,14 @@ export function FeaturedChamber({ activeProp, reducedMotion, animatedRef }: { ac
   const activation = useRef(0);
   const materials = useMemo(
     () => ({
-      darkMetal: new THREE.MeshStandardMaterial({ color: '#1c130b', roughness: 0.32, metalness: 0.88 }),
-      brushedMetal: new THREE.MeshStandardMaterial({ color: '#8c6f3f', roughness: 0.18, metalness: 0.92 }),
+      darkMetal: new THREE.MeshStandardMaterial({ color: PALETTE.maskDeep, roughness: 0.4, metalness: 0.5 }),
+      brushedMetal: new THREE.MeshStandardMaterial({ color: PALETTE.gold, roughness: 0.22, metalness: 0.92 }),
       // Same look as brushedMetal, but reserved for the instanced ribs: a
       // material shared between an InstancedMesh and regular meshes makes
       // three.js swap its shader program back and forth on every frame.
-      brushedMetalInstanced: new THREE.MeshStandardMaterial({ color: '#8c6f3f', roughness: 0.18, metalness: 0.92 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: '#f3ddb0', roughness: 0.04, metalness: 0.02, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }),
-      blueGlow: new THREE.MeshBasicMaterial({ color: '#d9a441', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }),
+      brushedMetalInstanced: new THREE.MeshStandardMaterial({ color: PALETTE.gold, roughness: 0.22, metalness: 0.92 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: '#c8f5da', roughness: 0.04, metalness: 0.02, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }),
+      blueGlow: new THREE.MeshBasicMaterial({ color: PALETTE.phosphor, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }),
     }),
     [],
   );
@@ -91,7 +92,7 @@ export function FeaturedChamber({ activeProp, reducedMotion, animatedRef }: { ac
 
   return (
     <group position={[0, 0.08, 0]}>
-      <pointLight ref={lightRef} position={[0, 0.38, 0]} intensity={0.38} color="#a32e22" distance={0.9} />
+      <pointLight ref={lightRef} position={[0, 0.38, 0]} intensity={0.38} color={PALETTE.phosphor} distance={0.9} />
       <mesh position={[0, 0.02, 0]} material={materials.darkMetal}>
         <cylinderGeometry args={[0.28, 0.31, 0.09, 48]} />
       </mesh>

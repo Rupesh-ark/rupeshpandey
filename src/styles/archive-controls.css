@@ -7,10 +7,11 @@
   gap: 0.12rem;
   max-width: min(18rem, calc(100vw - 12rem));
   padding: 0.58rem 0.78rem 0.58rem 1rem;
-  color: var(--paper);
-  background: linear-gradient(90deg, rgba(23, 16, 9, 0.88), rgba(23, 16, 9, 0.72));
-  border: 1px solid rgba(160, 124, 62, 0.55);
-  box-shadow: inset 0 0 0 3px rgba(23, 16, 9, 0.9), inset 0 0 0 4px rgba(160, 124, 62, 0.3), 0 14px 42px rgba(20, 10, 4, 0.4);
+  color: var(--silk);
+  background: linear-gradient(180deg, rgba(14, 42, 30, 0.94), rgba(8, 26, 18, 0.9));
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  border-radius: 0.4rem;
+  box-shadow: inset 0 1px 0 rgba(230, 236, 226, 0.05), 0 14px 42px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   animation: archive-identity-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -21,17 +22,18 @@
   bottom: 0.68rem;
   left: 0.32rem;
   width: 0.18rem;
-  background: linear-gradient(180deg, #c9a05a, #a07c3e 55%, #6b5527);
+  background: linear-gradient(180deg, var(--phosphor), color-mix(in srgb, var(--phosphor), var(--trace) 70%));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--phosphor), transparent 50%);
   content: '';
 }
 
 .archive-identity__name {
   overflow: hidden;
-  font-family: 'Cinzel', serif;
-  font-size: 0.82rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
@@ -39,9 +41,9 @@
 
 .archive-identity__meta {
   overflow: hidden;
-  color: rgba(234, 223, 196, 0.8);
-  font-family: 'Cinzel', serif;
-  font-size: 0.66rem;
+  color: var(--silk-dim);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
   letter-spacing: 0.1em;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -70,15 +72,15 @@
   align-items: center;
   min-height: 2.35rem;
   padding: 0.46rem 0.74rem 0.46rem 0.6rem;
-  color: rgba(234, 223, 196, 0.92);
-  font-family: 'Cinzel', serif;
-  font-size: 0.78rem;
-  font-weight: 700;
+  color: var(--silk);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
   letter-spacing: 0.04em;
-  background: linear-gradient(90deg, rgba(23, 16, 9, 0.88), rgba(23, 16, 9, 0.56));
-  border: 1px solid rgba(160, 124, 62, 0.55);
-  border-radius: 0;
-  box-shadow: inset 0 0 0 3px rgba(23, 16, 9, 1), inset 0 0 0 4px rgba(160, 124, 62, 0.3), 0 12px 36px rgba(20, 10, 4, 0.42);
+  background: linear-gradient(180deg, rgba(14, 42, 30, 0.94), rgba(8, 26, 18, 0.9));
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  border-radius: 0.4rem;
+  box-shadow: inset 0 1px 0 rgba(230, 236, 226, 0.05), 0 12px 36px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(10px);
   cursor: pointer;
 }
@@ -90,11 +92,11 @@
   align-items: center;
   min-width: auto;
   padding: 0;
-  color: #d9a441;
-  font-family: 'Cinzel', serif;
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  color: var(--phosphor);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   background: transparent;
 }
@@ -102,28 +104,27 @@
 .archive-toggle__status::before {
   width: 0.46rem;
   height: 0.46rem;
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, currentColor, #fff 30%), currentColor 60%, color-mix(in srgb, currentColor, #241a10 55%));
+  background: radial-gradient(circle at 35% 30%, #fff 0 10%, currentColor 50%, color-mix(in srgb, currentColor, #000 45%));
   border-radius: 50%;
-  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 6px currentColor;
   content: '';
 }
 
 .archive-toggle[aria-pressed='true'] {
-  border-color: rgba(163, 46, 34, 0.55);
-  box-shadow: inset 0 0 0 3px rgba(23, 16, 9, 1), inset 0 0 0 4px rgba(163, 46, 34, 0.5), 0 12px 36px rgba(20, 10, 4, 0.42);
+  border-color: color-mix(in srgb, var(--phosphor), transparent 50%);
 }
 
 .archive-toggle[aria-pressed='true'] .archive-toggle__status {
-  color: #a32e22;
+  color: var(--phosphor);
 }
 
 .archive-toggle[data-phase='charging'] {
-  border-color: rgba(217, 164, 65, 0.55);
+  border-color: color-mix(in srgb, var(--phosphor), transparent 45%);
   cursor: progress;
 }
 
 .archive-toggle[data-phase='charging'] .archive-toggle__status {
-  color: #d9a441;
+  color: var(--phosphor);
   animation: archive-status-pulse 700ms ease-in-out infinite;
 }
 
@@ -140,9 +141,9 @@
 
 .archive-toggle:hover,
 .archive-toggle:focus-visible {
-  color: var(--paper);
-  border-color: rgba(160, 124, 62, 0.6);
-  outline: 1px solid rgba(160, 124, 62, 0.35);
+  color: var(--silk);
+  border-color: rgba(230, 236, 226, 0.6);
+  outline: 2px solid color-mix(in srgb, var(--phosphor), transparent 30%);
   outline-offset: 2px;
 }
 
@@ -167,17 +168,17 @@
 .archive-accessible-controls button {
   min-height: 2.25rem;
   padding: 0.45rem 0.7rem;
-  color: var(--paper);
-  font-family: 'Cinzel', serif;
-  font-size: 0.74rem;
-  font-weight: 700;
-  background: rgba(23, 16, 9, 0.9);
-  border: 1px solid rgba(160, 124, 62, 0.5);
+  color: var(--silk);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--mask);
+  border: 1px solid rgba(201, 162, 74, 0.45);
   cursor: pointer;
 }
 
 .archive-accessible-controls button:focus-visible {
-  outline: 2px solid rgba(160, 124, 62, 0.72);
+  outline: 2px solid var(--phosphor);
   outline-offset: 2px;
 }
 
@@ -242,13 +243,11 @@
   justify-content: center;
   min-width: 0;
   padding: 0.4rem 0.7rem;
-  color: var(--paper);
-  background: linear-gradient(180deg, rgba(56, 40, 19, 0.94), rgba(28, 19, 9, 0.94));
-  border: 1px solid rgba(160, 124, 62, 0.55);
-  box-shadow:
-    inset 0 0 0 3px rgba(23, 16, 9, 0.9),
-    inset 0 0 0 4px rgba(160, 124, 62, 0.3),
-    0 10px 28px rgba(20, 10, 4, 0.45);
+  color: var(--silk);
+  background: linear-gradient(180deg, rgba(14, 42, 30, 0.94), rgba(8, 26, 18, 0.9));
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  border-radius: 0.4rem;
+  box-shadow: inset 0 1px 0 rgba(230, 236, 226, 0.05), 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
 .archive-console-bar__label {
@@ -256,10 +255,10 @@
   gap: 0.4rem;
   align-items: center;
   overflow: hidden;
-  font-family: 'Cinzel', serif;
-  font-size: 0.82rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   white-space: nowrap;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -269,17 +268,18 @@
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
-  background: var(--console-accent, var(--accent));
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--console-accent, var(--phosphor)) 50%, color-mix(in srgb, var(--console-accent, var(--phosphor)), #000 45%));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 6px var(--console-accent, var(--phosphor));
 }
 
 .archive-console-bar__code {
   overflow: hidden;
-  font-family: 'Cinzel', serif;
-  font-size: 0.58rem;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--console-secondary, var(--ochre)), var(--paper) 18%);
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  font-weight: 500;
+  color: var(--silk-dim);
+  letter-spacing: 0.1em;
   white-space: nowrap;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -302,14 +302,14 @@
   text-decoration: none;
   cursor: pointer;
   background:
-    radial-gradient(circle at 35% 28%, rgba(234, 223, 196, 0.08), transparent 55%),
-    radial-gradient(circle at 50% 50%, #221408, #140c06 78%);
-  border: 1px solid rgba(160, 124, 62, 0.85);
+    radial-gradient(circle at 35% 28%, rgba(230, 236, 226, 0.1), transparent 55%),
+    radial-gradient(circle at 50% 50%, #1d2220, var(--chip) 78%);
+  border: 1px solid rgba(201, 162, 74, 0.75);
   border-radius: 50%;
   box-shadow:
-    inset 0 0 0 3px rgba(20, 12, 6, 0.9),
-    inset 0 0 0 4px rgba(160, 124, 62, 0.4),
-    0 6px 16px rgba(20, 10, 4, 0.45);
+    inset 0 0 0 3px var(--chip),
+    inset 0 0 0 4px rgba(201, 162, 74, 0.35),
+    0 6px 16px rgba(0, 0, 0, 0.5);
 }
 
 .archive-console-bar__btn svg {
@@ -318,7 +318,7 @@
 }
 
 .archive-console-bar__btn:focus-visible {
-  outline: 2px solid var(--ochre);
+  outline: 2px solid var(--phosphor);
   outline-offset: 2px;
 }
 
