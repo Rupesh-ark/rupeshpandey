@@ -18,7 +18,7 @@
         color: #171717;
         font-family: Arial, Helvetica, sans-serif;
         font-size: 9.35px;
-        line-height: 1.27;
+        line-height: 1.23;
       }
 
       a {
@@ -162,10 +162,10 @@
     <header class="header">
       <div class="name-row">
         <h1>Rupesh Pandey</h1>
-        <p class="headline">Product Engineer | MSc Software Engineering | Open Source Maintainer</p>
+        <p class="headline">Data Engineer | Databricks · PySpark · Azure | MSc Software Engineering | Open Source Maintainer</p>
       </div>
       <p class="contact">
-        <span>Edinburgh EH14 1XB</span>
+        <span>United Kingdom</span>
         <span>+44 7762 416262</span>
         <span><a href="mailto:pandeyrupesh00@gmail.com">pandeyrupesh00@gmail.com</a></span>
         <span><a href="https://rupeshpandey.dev">rupeshpandey.dev</a></span>
@@ -175,18 +175,48 @@
     </header>
 
     <p class="summary">
-      MSc Software Engineering graduate from Heriot-Watt University and product engineer with experience across
-      open source maintenance, product engineering, data analysis, internal tools, and game systems. Strong at
-      turning ambiguous requirements into working systems, communicating across functions, and building useful
-      prototypes with a pragmatic engineering approach.
+      Data engineer with 3+ years across data, platform, and product engineering. Most recently built Databricks
+      lakehouse pipelines, ordering logic, and KPI models for retail and manufacturing clients. MSc Software
+      Engineering (Heriot-Watt) and active boardgame.io maintainer. Strong at turning ambiguous requirements into
+      tested, working systems and explaining them to the business. Until April 2027, deepening low-level skills
+      (electronics, performance-aware C) through full-time self-directed study. UK Graduate visa valid until September 2028.
     </p>
     <p class="skills">
-      <strong>Key skills:</strong> TypeScript, React, React Three Fiber, Node.js, JavaScript, Python, Java, C++,
-      PHP, MVC architecture, boardgame.io, data analysis, prototyping, business reviews, cross-functional delivery.
+      <strong>Data:</strong> Python, PySpark, SQL, Databricks (Lakeflow pipelines, Unity Catalog, Asset Bundles, metric views,
+      Apps, Lakebase), Delta Lake, star-schema modelling, Azure (Data Factory, ADLS Gen2, Logic Apps, Analysis Services),
+      Azure DevOps CI/CD, pytest and approval testing.
+      <strong>Software:</strong> TypeScript, React, Node.js, C#/.NET, Java, C++, boardgame.io.
+      <strong>Business:</strong> requirements and KPI definition, client support, business reviews, cross-functional delivery.
     </p>
 
     <section class="section">
       <h2>Experience</h2>
+
+      <article class="item">
+        <div class="item-head">
+          <p class="item-title">Self-Directed Study: Electronics &amp; Low-Level Programming</p>
+          <p class="item-meta">Dec 2026 - Present</p>
+        </div>
+        <ul>
+          <li>Learning electronics and PCB design hands-on, from core circuits to an ALU built from logic chips.</li>
+          <li>Working through Performance-Aware Programming in C: an 8086 instruction decoder and simulator, profiling, and memory-bound optimisation.</li>
+        </ul>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <p class="item-title">Data Engineer (Contract)</p>
+          <p class="item-meta">Aug 2026 - Dec 2026</p>
+        </div>
+        <p class="item-sub">Budapest-based data consultancy | Remote | Databricks, PySpark, Azure</p>
+        <ul>
+          <li>Retail client (national grocery cooperative): changed the fresh and promotional suggested-order engine in PySpark behind approval-test scenarios; added stale-stock warnings to store order reports and region-wide promotion lead times in the C#/.NET parameters app.</li>
+          <li>Migrated wholesale data feeds from Azure Synapse to a Databricks lakehouse (Lakeflow, Auto Loader, CDC), proving row-level parity across 100M+ rows in both directions before cutting reporting over; caught a key-normalisation rule that would have silently merged distinct records.</li>
+          <li>Built a sandboxed integration-test harness that runs production Databricks pipelines on scenario data in disposable schemas, now run in CI after every test deploy.</li>
+          <li>Manufacturing client (precast concrete plant): turned raw machine event data into availability KPIs with a test-first PySpark fact table validated against 100 days of live data; replaced a CSV shift plan with a Databricks App on Lakebase Postgres.</li>
+          <li>Traced an 18-hour production outage to a missing assembly after a build-image change and added CI and health-check guards; handled client support across both platforms through ~85 documented cases and reusable triage playbooks.</li>
+        </ul>
+      </article>
 
       <article class="item">
         <div class="item-head">
@@ -223,7 +253,6 @@
         <ul>
           <li>Developed churn analysis tooling to support customer retention strategy and product decisions.</li>
           <li>Built CEO Office experiments including Catalog as a Service and DAU-focused prototypes.</li>
-          <li>Improved operational efficiency through practical prototypes and analysis-backed recommendations.</li>
         </ul>
       </article>
 
@@ -236,7 +265,6 @@
         <ul>
           <li>Owned alert infrastructure and resolved high-priority platform tickets.</li>
           <li>Maintained and rewrote legacy code to improve runtime and reliability.</li>
-          <li>Reused alert technology to support cron operations and internal system workflows.</li>
         </ul>
       </article>
 
@@ -249,7 +277,6 @@
         <ul>
           <li>Generated client reports, dashboards, and alerts for data-driven decision-making.</li>
           <li>Built and maintained migration tooling for legacy platform reports.</li>
-          <li>Contributed to analytics reliability through report rewrites and internal tooling support.</li>
         </ul>
       </article>
     </section>
@@ -278,13 +305,6 @@
           </div>
           <p class="item-sub">Backstage Pass Institute of Gaming</p>
         </article>
-        <article class="item">
-          <div class="item-head">
-            <p class="item-title">High School, PCM + CS</p>
-            <p class="item-meta">Jan 2016</p>
-          </div>
-          <p class="item-sub">Delhi Public School (DPS)</p>
-        </article>
       </div>
     </section>
 
@@ -302,8 +322,7 @@
       <article class="item">
         <p class="project-title">Nimina's Rhythm - Team rhythm game | Unity, C#</p>
         <ul>
-          <li>Designed a conductor system to sync jumps, dashes, attacks, platforms, hazards, and enemies to track BPM.</li>
-          <li>Implemented precise input-validation windows for beat-based interactions.</li>
+          <li>Designed a conductor system syncing jumps, dashes, attacks, hazards, and enemies to track BPM, with precise input-validation windows for beat-based play.</li>
         </ul>
       </article>
       <article class="item">
@@ -325,9 +344,9 @@
       <article class="item">
         <div class="item-head">
           <p class="item-title">Front of House / Hospitality</p>
-          <p class="item-meta">Sept 2024 - Present</p>
+          <p class="item-meta">Sept 2024 - Aug 2026</p>
         </div>
-        <p class="item-sub">Edinburgh, UK</p>
+        <p class="item-sub">United Kingdom</p>
         <ul>
           <li>Managed high-volume customer interactions in a fast-paced environment while completing a full-time Master's degree.</li>
           <li>Demonstrated cross-cultural communication, conflict resolution, adaptability, and UK workplace experience.</li>
@@ -343,7 +362,6 @@
         <li>Advanced SQL (HackerRank), Jan 2024 - 46ef42734ce9</li>
         <li>Intermediate SQL (HackerRank), Dec 2023 - 1a8054aec384</li>
         <li>C Programming, Intermediate (HackerRank), Sep 2020 - f0a51d468d78</li>
-        <li>Learning How to Learn (Coursera), Nov 2020 - RDNWL4NF9WCZ</li>
       </ul>
     </section>
   </body>
